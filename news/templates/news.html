@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<title>अर्को खबर - Breaking News</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Bootstrap 4 CSS & JS -->
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" crossorigin="anonymous">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow:hidden;  }
+.full-container { width:100%; height:100%; position: relative; }
+
+/* News slider */
+.news-slider { position: relative; width:100%; height:100%; overflow:hidden; }
+.news-slide { position: absolute; width:100%; height:100%; opacity:0; transition: opacity 1s ease-in-out; }
+.news-slide.active { opacity:1; z-index:1; }
+
+.image-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.3);
+}
+
+/* Main image animated up/down */
+.main-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  animation: slowUpDown 10s ease-in-out infinite;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.7);
+  display: none; /* initially hidden for multiple image slideshow */
+}
+
+@keyframes slowUpDown {
+  0% { transform: translateY(0px); }
+  25% { transform: translateY(-50px); }
+  50% { transform: translateY(0px); }
+  75% { transform: translateY(50px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Circular progress counter */
+.progress-container {
+  position: absolute;
+  top: 30%;
+  left: 20px;
+  width: 100px;
+  height: 100px;
+  z-index: 10;
+}
+.circular-progress {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid #ff3b3f;
+  background: transparent;
+  box-shadow: 0 0 15px #ff3b3f, 0 0 30px #ff3b3f, 0 0 50px #ff3b3f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.slide-number {
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-shadow: 0 0 8px #ff3b3f;
+}
+
+/* Logo */
+.logo-container { position:absolute; top:20px; right:20px; z-index:1000; width:80px; height:80px; border-radius:50%; background:rgba(255,255,255,0.1); padding:5px; box-shadow:0 0 15px rgba(255,0,0,0.5); }
+.logo { width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid #fff; }
+
+/* No image */
+.no-image { 
+  justify-content: center;
+  align-items: center;
+  position: absolute; left: 200px; width:80%; max-width:1100px;  background:linear-gradient(135deg,#68045f,#ec00e1); border:2px solid #fce93c; border-radius:8px; box-shadow:0 0 20px rgb(73,0,61); padding:25px; text-align:center; z-index:2; top: 25%; }
+.subheadline { font-size:2.5rem; font-weight:bold; color:#fffb21; text-align:center; margin-bottom:1rem; }
+
+/* Location & Time */
+.location {
+  position: absolute;
+  top: 50px;
+  left: 50px;
+  font-weight: bold;
+  font-size: 2rem;
+  color: #fff;
+  text-shadow:
+    2px 2px 6px rgba(0,0,0,0.9),
+    -2px -2px 6px rgba(0,0,0,0.9),
+    2px -2px 6px rgba(0,0,0,0.9),
+    -2px 2px 6px rgba(0,0,0,0.9);
+  z-index: 3;
+}
+
+.time {
+  position: absolute;
+  top: 20px;
+  left: 50px;
+  font-size: 1.5rem;
+  color: #0ff;
+  text-shadow:
+    2px 2px 6px rgba(0,0,0,0.9),
+    -2px -2px 6px rgba(0,0,0,0.9),
+    2px -2px 6px rgba(0,0,0,0.9),
+    -2px 2px 6px rgba(0,0,0,0.9);
+  z-index: 3;
+}
+
+/* Breaking news */
+.breaking-news-container { position:absolute; bottom:3px; left:0; width:100%; z-index:100; padding:0 20px; }
+.breaking-carousel { width:100%; background:linear-gradient(135deg,#6a0dad,#9b30ff); border-radius:10px; padding:20px 25px; color:#fff; display:flex; align-items:center; font-weight:bold; box-shadow:0 0 20px rgba(0,0,0,0.8); }
+.breaking-caret { background:hsl(298,84%,57%); padding:10px 20px; font-weight:900; text-transform:uppercase; margin-right:20px; border-radius:6px; flex-shrink:0; font-size:1.8rem; box-shadow:0 0 15px #e92d31; position: absolute; left: 50px; top: -55px;  }
+.breaking-text { flex-grow:1; color:#fff; font-size:2rem; font-weight:700; text-shadow:3px 3px 15px rgba(0,0,0,0.8); }
+
+/* Action Buttons */
+.action-column { display:flex; flex-direction:column; align-items:center; justify-content:start; padding-top:40px;  }
+.action-column button, .action-column a { margin-bottom:10px; width:90%; }
+
+#background-music { width: 90%; margin-top:5px; }
+</style>
+</head>
+<body>
+
+<div class="container-fluid h-100">
+  <div class="row h-100">
+
+    <!-- Slider Column -->
+    <div class="col-10 h-100 position-relative">
+      <div class="full-container">
+
+        <!-- Logo -->
+        <div class="logo-container">
+          <img src="/media/news_images/logo/logo.jpg" alt="Logo" class="logo">
+        </div>
+
+        <div class="news-slider">
+          {% for news in news_list %}
+          <div class="news-slide{% if forloop.first %} active{% endif %}" data-index="{{ forloop.counter0 }}">
+            <div class="progress-container">
+              <div class="circular-progress">
+                <div class="slide-number" id="slide-number">{{ forloop.counter }}</div>
+              </div>
+            </div>
+
+              {% if news.images.exists %}
+                <div class="image-container">
+                  {% for img in news.images.all %}
+                    <img src="{{ img.image.url }}" alt="{{ news.headline }}" class="main-image">
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="no-image">
+                  <div class="subheadline">{{ news.subheadline }}</div>
+                </div>
+              {% endif %}
+
+            <!-- Breaking news -->
+            <div class="breaking-news-container">
+              <div class="breaking-carousel">
+                <div class="breaking-caret">अर्को खबर</div>
+                <div class="breaking-text" data-headline="{{ news.headline }}">
+                  {{ news.headline }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Location & Time -->
+            <div class="location">{{ news.location }}</div>
+            <div class="time">{{ news.created_at|date:"Y/m/d (H:i)" }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Action Buttons Column -->
+    <div class="col-2 action-column">
+      <button id="prev-slide" class="btn btn-danger">⏮ Previous</button>
+      <button id="next-slide" class="btn btn-success">⏭ Next</button>
+      <button id="music-toggle" class="btn btn-primary">⏯ Play/Pause Music</button>
+      <audio id="background-music" loop>
+        <source src="/media/music/music.mp3" type="audio/mpeg">
+      </audio>
+      <button id="fullscreen-btn" class="btn btn-secondary">⛶ Fullscreen</button>
+
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'news_post' %}" class="btn btn-primary me-2 post_news">📝 Post News</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="btn btn-dark">🚪 Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}?next={% url 'news_post' %}" class="btn btn-warning"> Login</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.news-slide');
+const slideNumber = document.getElementById('slide-number');
+let currentNews = 0;
+let imageInterval = null;
+
+// Music
+const backgroundMusic = document.getElementById('background-music');
+let isMusicPlaying = false;
+document.getElementById('music-toggle').addEventListener('click', ()=>{
+  if(isMusicPlaying){ backgroundMusic.pause(); } 
+  else { backgroundMusic.play(); }
+  isMusicPlaying = !isMusicPlaying;
+});
+
+// Show news slide
+function showNews(index){
+  clearInterval(imageInterval);
+
+  slides[currentNews]?.classList.remove('active');
+  currentNews = index;
+  slides[currentNews]?.classList.add('active');
+
+  // Update headline
+  const headline = slides[currentNews].querySelector('.breaking-text')?.dataset.headline || '';
+  document.querySelector('.breaking-text').textContent = headline;
+
+  // Update slide number
+  slideNumber.textContent = currentNews + 1;
+
+  // Handle multiple main images per slide
+  const images = slides[currentNews].querySelectorAll('.main-image');
+  let imgIndex = 0;
+  images.forEach(img => img.style.display = 'none');
+  if(images.length > 0){
+    images[0].style.display = 'block';
+    if(images.length > 1){
+      imageInterval = setInterval(() => {
+        images.forEach(img => img.style.display = 'none');
+        images[imgIndex].style.display = 'block';
+        imgIndex = (imgIndex + 1) % images.length;
+      }, 5000); // 5 seconds per image
+    }
+  }
+}
+
+// Next / Previous
+function showNext(){ showNews((currentNews+1)%slides.length); }
+function showPrev(){ showNews((currentNews-1+slides.length)%slides.length); }
+
+// Buttons
+document.getElementById('next-slide').addEventListener('click', showNext);
+document.getElementById('prev-slide').addEventListener('click', showPrev);
+
+// Keyboard arrows
+document.addEventListener('keydown', e=>{
+  if(e.key === "ArrowRight") showNext();
+  if(e.key === "ArrowLeft") showPrev();
+});
+
+// Initialize first news
+showNews(0);
+
+// Fullscreen
+document.getElementById("fullscreen-btn").addEventListener("click", ()=>{
+  const slider = document.querySelector(".full-container");
+  if(!document.fullscreenElement) slider.requestFullscreen();
+  else document.exitFullscreen();
+});
+</script>
+</body>
+</html>

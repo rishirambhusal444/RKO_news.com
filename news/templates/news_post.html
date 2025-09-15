@@ -1,0 +1,280 @@
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <title>Post / Update Breaking News</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <!-- Bootstrap CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- html2canvas -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+        <style>
+          body { 
+            background: linear-gradient(135deg, #ff3b3f, #ff7f50); 
+            padding:50px 0; 
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+          }
+          .container { max-width: 1200px; }
+          .form-container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3); 
+            margin-bottom: 30px; 
+          }
+          h1 { 
+            text-align:center; 
+            margin-bottom:30px; 
+            color:#ff3b3f; 
+            text-shadow:1px 1px 3px rgba(0,0,0,0.2); 
+          }
+          label { font-weight:bold; color:#555; }
+          input.form-control, textarea.form-control { 
+            font-size:1.2rem; 
+            padding:15px; 
+            border-radius:10px; 
+          }
+          button { font-size:1.1rem; padding:10px 16px; border-radius:10px; }
+
+          /* Frame styling - 4:5 aspect ratio */
+          .frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/5;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+            background-color:#000;
+          }
+
+          .bg-image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: blur(15px) brightness(0.6);
+            z-index: 1;
+          }
+
+          .image-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 2;
+          }
+
+          .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+          }
+
+          .time, .time2, .location1, .location2 {
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 5px #000, 0 0 10px #000;
+            z-index: 4;
+            position: absolute;
+          }
+          .time { left:10px; top:0; font-size:1rem; }
+          .time2 { bottom:2px; right:30px; font-size:1rem; }
+          .location1 { left:10px; top:20px; font-size:1.2rem; }
+          .location2 { left:2px; bottom:2px; font-size:1.2rem; }
+
+          .breaking-carousel {
+            position: absolute;
+            bottom:0; left:0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #3f0b38, #9b30ff);
+            box-shadow: 0 0 15px #cc04b1;
+            border-radius: 10px 10px 0 0;
+            padding: 15px 20px 15px 40px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            min-height: 70px;
+            z-index: 4;
+            color: #fff;
+          }
+
+          .breaking-caret {
+            position: absolute;
+            top: -30px; left:5px;
+            background: #f547c1;
+            border-radius:6px;
+            border:2px solid #82ec09;
+            font-size:1.1rem;
+            color:#fff;
+            padding:5px 10px;
+            z-index:5;
+          }
+
+          .arko_khabar {
+            position:absolute; top:5px; left:5px;
+            background:#f547c1; border-radius:6px;
+            border:2px solid #82ec09;
+            font-size:0.9rem; color:#fff; padding:5px 10px;
+            z-index:4;
+          }
+
+          .text-news-container {
+            position:absolute;
+            top:0; left:0; width:100%; height:100%;
+            display:flex; align-items:center; justify-content:center; text-align:center;
+            background: linear-gradient(135deg, #6a0dad, #9b30ff);
+            z-index:3;
+          }
+
+          .text-content {
+            width:90%; max-width:90%;
+            color:#fff; font-weight:700; padding:20px;
+            background: rgba(0,0,0,0.4);
+            border-radius:10px; position:relative;
+          }
+
+          .subheadline-text { font-size:1.2rem; line-height:1.4; word-break:break-word; }
+
+          .action-buttons { margin-top:12px; text-align:center; }
+          .delete-btn { background-color:#ff4d4d; }
+          .delete-btn:hover { background-color:#cc0000; }
+          .update-btn { background-color:#4d94ff; }
+          .update-btn:hover { background-color:#0066cc; }
+
+          .logo-container { position:absolute; top:0; right:0; width:40px; height:40px; z-index:1000; }
+          .logo { width:100%; height:100%; object-fit:contain; border-radius:15px; opacity:0.7; }
+
+          .news-scroll { display:flex; gap:20px; overflow-x:auto; padding:15px; scroll-snap-type:x mandatory; }
+          .news-card { flex:0 0 auto; width:300px; scroll-snap-align:start; }
+          .date-header { margin:30px 0 10px; font-size:1.6rem; font-weight:bold; color:#fff; text-shadow:0 0 8px #000; padding-left:15px; }
+        </style>
+      </head>
+      <body>
+
+      <div class="container">
+
+        <!-- Form -->
+        <div class="form-container">
+          <h1>{% if news_to_update %}Update Breaking News{% else %}Post Breaking News{% endif %}</h1>
+         
+          <form method="POST" enctype="multipart/form-data">
+              {% csrf_token %}
+
+              <div class="form-group mb-3">
+                <label>Location:</label>
+                <input type="text" name="location" class="form-control"
+                      value="{% if news_to_update %}{{ news_to_update.location }}{% endif %}">
+              </div>
+
+              <div class="form-group mb-3">
+                <label>Headline:</label>
+                <input type="text" name="headline" class="form-control"
+                      value="{% if news_to_update %}{{ news_to_update.headline }}{% endif %}">
+              </div>
+
+              <div class="form-group mb-3">
+                <label>Subheadline:</label>
+                <textarea name="subheadline" class="form-control">{% if news_to_update %}{{ news_to_update.subheadline }}{% endif %}</textarea>
+              </div>
+
+              <div class="form-group mb-3">
+                <label>Upload Images:</label>
+                <input type="file" name="images" class="form-control" accept="image/*" multiple>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                {% if news_to_update %}Update News{% else %}Post News{% endif %}
+              </button>
+            </form>
+
+          <a href="{% url 'news:news_home' %}" class="btn btn-link mt-3 d-block text-center">View News Slider</a>
+        </div>
+
+        <!-- News -->
+        {% regroup news_list by created_at|date:"Y-m-d" as date_groups %}
+        {% for group in date_groups %}
+          <div class="date-header">{{ group.grouper }}</div>
+          <div class="news-scroll">
+            {% for news in group.list %}
+            <div class="news-card">
+              <div id="news-card-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" class="frame">
+
+         {% if news.main_image %}
+  <div class="bg-image" style="background-image:url('{{ news.main_image.image.url }}');"></div>
+  <div class="image-container">
+    <img src="{{ news.main_image.image.url }}" class="main-image" alt="{{ news.headline }}">
+  </div>
+  <div class="breaking-carousel">
+    <div class="breaking-caret">अर्को खबर</div>
+    <div class="breaking-text">{{ news.headline }}</div>
+  </div>
+  <div class="time">{{ news.created_at|date:"Y/m/d" }}</div>
+  <div class="location1">{{ news.location }}</div>
+{% else %}
+  <div class="text-news-container">
+    <div class="time-location-container">
+      <div class="location2">{{ news.location }}</div>
+      <div class="time2">{{ news.created_at|date:"Y/m/d" }}</div>
+    </div>
+    <div class="arko_khabar">अर्को खबर</div>
+    <div class="text-content">
+      <span class="subheadline-text">{{ news.subheadline }}</span>
+    </div>
+  </div>
+{% endif %}
+
+
+
+
+
+
+                <div class="logo-container">
+                  <img src="/media/news_images/logo/logo.jpg" alt="Logo" class="logo">
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button class="btn btn-success btn-sm" onclick="downloadNews('{{ forloop.parentloop.counter }}-{{ forloop.counter }}')">Download</button>
+                <a href="{% url 'news:news_update' news.id %}" class="btn btn-primary btn-sm update-btn">Update</a>
+                <form method="POST" action="{% url 'news:news_delete' news.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm delete-btn">Delete</button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+      </div>
+
+      <script>
+      function downloadNews(counter){
+        const card = document.getElementById(`news-card-${counter}`);
+        html2canvas(card, { scale: 2, backgroundColor: null }).then(canvas => {
+          canvas.toBlob(blob => {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `news_${counter}.png`;
+            link.click();
+          }, 'image/png');
+        });
+      }
+      </script>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+      </body>
+      </html>
